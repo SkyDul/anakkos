@@ -1,0 +1,75 @@
+# AnakKos - Clean URLs Configuration
+# Enable URL Rewriting for Apache/aapanel
+
+# Enable Rewrite Engine
+RewriteEngine On
+
+# Set base directory (adjust if needed for subdirectory hosting)
+# RewriteBase /
+
+# If HTTPS is available, redirect HTTP to HTTPS (uncomment if needed)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Remove trailing slash if not a directory
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)/$ /$1 [L,R=301]
+
+# Handle root - redirect to landing page
+RewriteRule ^$ landing.php [L]
+
+# Remove .php extension
+# If the request doesn't end with .php but a .php file exists, serve it
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.*)$ $1.php [L]
+
+# Handle /auth/* routes
+RewriteRule ^auth/login$ auth/login.php [L]
+RewriteRule ^auth/register$ auth/register.php [L]
+RewriteRule ^auth/logout$ auth/logout.php [L]
+
+# Handle /pages/* routes
+RewriteRule ^pages/dashboard$ pages/dashboard.php [L]
+RewriteRule ^pages/expenses$ pages/expenses.php [L]
+RewriteRule ^pages/goals$ pages/goals.php [L]
+RewriteRule ^pages/bills$ pages/bills.php [L]
+RewriteRule ^pages/split-bill$ pages/split-bill.php [L]
+RewriteRule ^pages/report$ pages/report.php [L]
+RewriteRule ^pages/settings$ pages/settings.php [L]
+RewriteRule ^pages/onboarding$ pages/onboarding.php [L]
+
+# Handle landing page
+RewriteRule ^landing$ landing.php [L]
+
+# Prevent access to .php files directly (optional - comment out if issues)
+# RewriteCond %{THE_REQUEST} \.php
+# RewriteRule ^(.*)\.php$ /$1 [L,R=301]
+
+# Deny access to sensitive files
+<FilesMatch "\.(htaccess|htpasswd|ini|log|sh|sql)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Protect config directory
+<IfModule mod_rewrite.c>
+    RewriteRule ^config/ - [F,L]
+</IfModule>
+
+# Enable GZIP compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Cache static assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>
